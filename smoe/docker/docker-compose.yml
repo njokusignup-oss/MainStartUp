@@ -1,0 +1,37 @@
+services:
+  smoe-engine:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: smoe-engine:latest
+    container_name: smoe-engine
+    ports:
+      - "8080:8080"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SMOE_CLOUD_PROVIDER: ${SMOE_CLOUD_PROVIDER:-anthropic}
+      SMOE_CACHE_URI: ${SMOE_CACHE_URI:-/data/smoe_cache.lance}
+      SMOE_MAX_RAM_GB: ${SMOE_MAX_RAM_GB:-}
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  smoe-monitor:
+    image: curlimages/curl:8.8.0
+    container_name: smoe-monitor
+    depends_on:
+      - smoe-engine
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "while true; do curl -fsS http://smoe-engine:8080/health || echo 'smoe-engine unhealthy'; sleep 30; done"
+    restart: unless-stopped
+
+volumes:
+  data:
