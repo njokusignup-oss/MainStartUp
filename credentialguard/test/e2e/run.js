@@ -90,6 +90,7 @@ async function launch(profile) {
     channel: 'chromium',
     headless: true,
     viewport: { width: 1100, height: 760 },
+    deviceScaleFactor: Number(process.env.E2E_DSF) || 1,
     ignoreHTTPSErrors: true,
     args: [
       `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`,
