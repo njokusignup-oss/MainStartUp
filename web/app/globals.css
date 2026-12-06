@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ink: #0f172a;
+  --color-canvas: #fafafa;
+  --color-safe: #10b981;
+  --color-alert: #ef4444;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-canvas text-ink antialiased; }
+[id] { scroll-margin-top: 5rem; }
+
+@keyframes cg-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+.animate-pop { animation: cg-pop 180ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-pop, .animate-ping { animation: none !important; }
+}

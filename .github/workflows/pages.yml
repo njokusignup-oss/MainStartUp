@@ -1,11 +1,11 @@
-# Publishes the landing page in site/ to GitHub Pages on every push that changes it.
+# Builds the Next.js marketing site in web/ and publishes it to GitHub Pages.
 # One-time setup: repo Settings > Pages > Source: "GitHub Actions".
-name: Deploy landing page
+name: Deploy marketing site
 
 on:
   push:
     branches: [main, claude/blissful-feynman-5lp8jw]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['web/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,11 +23,26 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          # Serves correctly from https://<owner>.github.io/<repo>/ or a custom domain.
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: web/out
       - id: deployment
         uses: actions/deploy-pages@v4
