@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: CredentialGuard Admin & Telemetry API
+  version: 1.0.0
+  description: |
+    Backend contract for CredentialGuard Business Mode.
+
+    * **Ingest** (`POST /v1/events`) is called by the extension's service worker with a
+      write-only, org-bound ingest key. Payloads are validated against
+      `event.schema.json` (`additionalProperties: false`): any field resembling a
+      password, hash, fingerprint or salt is rejected with 422.
+    * **Admin read API** powers the dashboard. It uses SSO-issued admin tokens and
+      is never reachable with an ingest key.
+
+    A dependency-free reference implementation lives in `admin/server/ingest-server.js`.
+servers:
+  - url: https://ingest.credentialguard.example
+security:
+  - ingestKey: []
+paths:
+  /v1/events:
+    post:
+      summary: Ingest one telemetry event from an extension
+      operationId: ingestEvent
+      security: [{ ingestKey: [] }]
+      parameters:
+        - in: header
+          name: X-CredentialGuard-Org
+          schema: { type: string }
+          description: Must equal the orgId bound to the ingest key and the payload's orgId.
+        - in: header
+          name: X-CredentialGuard-Version
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './event.schema.json' }
+            example:
+              eventId: 6f1c2e8a-4b0d-4c55-9a51-2f3b7e5d9c10
+              timestamp: '2026-12-06T14:03:22.511Z'
+              orgId: org_12345
+              userEmail: jane.doe@acme.com
+              flaggedUrl: https://suspicious-login.example.com/auth
+              triggerReason: [CORPORATE_PASSWORD_REUSE, BRAND_IMPERSONATION]
+              userAction: BLOCKED_AND_EXITED
+              incidentId: 0974d3aa-9b7d-4896-95b1-d35a43cb954b
+              severity: critical
+              impersonatedBrand: microsoft
+              deviceId: dc120169-7eaa-4564-8ccb-1a70f6b89d09
+              extensionVersion: 1.0.0
+              schemaVersion: 1
+      responses:
+        '202': { description: Accepted (or duplicate eventId — idempotent), content: { application/json: { schema: { type: object, properties: { accepted: { type: boolean }, duplicate: { type: boolean } } } } } }
+        '401': { description: Missing or invalid ingest key }
+        '403': { description: Ingest key not valid for this orgId }
+        '413': { description: Payload larger than 16 KiB }
+        '415': { description: Content-Type must be application/json }
+        '422': { description: Schema violation (includes any secret-bearing field) }
+        '429': { description: Rate limited — the extension retries with exponential backoff }
+
+  /v1/orgs/{orgId}/incidents:
+    get:
+      summary: List incidents (events grouped by incidentId with their latest user decision)
+      operationId: listIncidents
+      security: [{ adminToken: [] }]
+      parameters:
+        - { in: path, name: orgId, required: true, schema: { type: string } }
+        - { in: query, name: status, schema: { enum: [open, needs_review, closed] } }
+        - { in: query, name: severity, schema: { enum: [critical, high, medium] } }
+        - { in: query, name: reason, schema: { type: string }, description: Filter by trigger reason code }
+        - { in: query, name: user, schema: { type: string } }
+        - { in: query, name: domain, schema: { type: string } }
+        - { in: query, name: from, schema: { type: string, format: date-time } }
+        - { in: query, name: to, schema: { type: string, format: date-time } }
+        - { in: query, name: limit, schema: { type: integer, maximum: 1000, default: 100 } }
+        - { in: query, name: cursor, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  nextCursor: { type: [string, 'null'] }
+                  incidents: { type: array, items: { $ref: '#/components/schemas/Incident' } }
+
+  /v1/orgs/{orgId}/incidents/{incidentId}:
+    patch:
+      summary: Triage an incident (assign, resolve, mark false positive)
+      operationId: triageIncident
+      security: [{ adminToken: [] }]
+      parameters:
+        - { in: path, name: orgId, required: true, schema: { type: string } }
+        - { in: path, name: incidentId, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                triageStatus: { enum: [new, investigating, confirmed_phish, false_positive, resolved] }
+                assignee: { type: string }
+                note: { type: string, maxLength: 4000 }
+                addToApprovedDomains: { type: boolean, description: For false positives — appends the domain to the org policy (audited). }
+      responses:
+        '200': { description: Updated }
+
+  /v1/orgs/{orgId}/stats:
+    get:
+      summary: Aggregates for dashboard tiles and charts
+      operationId: getStats
+      security: [{ adminToken: [] }]
+      parameters:
+        - { in: path, name: orgId, required: true, schema: { type: string } }
+        - { in: query, name: window, schema: { enum: [24h, 7d, 30d, 90d], default: 7d } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalEvents: { type: integer }
+                  blocks: { type: integer }
+                  credentialReuseBlocks: { type: integer }
+                  userReports: { type: integer }
+                  bypasses: { type: integer }
+                  activeDevices: { type: integer }
+                  byReason: { type: object, additionalProperties: { type: integer } }
+                  byAction: { type: object, additionalProperties: { type: integer } }
+                  topDomains: { type: array, items: { $ref: '#/components/schemas/Count' } }
+                  topUsers: { type: array, items: { $ref: '#/components/schemas/Count' } }
+
+  /v1/orgs/{orgId}/policy:
+    get:
+      summary: Current extension policy (what is deployed via Admin Console / Intune / Jamf)
+      operationId: getPolicy
+      security: [{ adminToken: [] }]
+      parameters: [{ in: path, name: orgId, required: true, schema: { type: string } }]
+      responses: { '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } } }
+    put:
+      summary: Update the policy and regenerate deployment artifacts
+      operationId: putPolicy
+      security: [{ adminToken: [] }]
+      parameters: [{ in: path, name: orgId, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } }
+      responses: { '200': { description: Saved; response includes rendered Google Admin JSON, Intune .reg/OMA-URI and Jamf plist } }
+
+  /v1/orgs/{orgId}/ingest-keys:
+    post:
+      summary: Rotate / mint an ingest key (shown once; stored only as SHA-256)
+      operationId: createIngestKey
+      security: [{ adminToken: [] }]
+      parameters: [{ in: path, name: orgId, required: true, schema: { type: string } }]
+      responses: { '201': { description: Created } }
+
+components:
+  securitySchemes:
+    ingestKey: { type: http, scheme: bearer, description: Write-only, org-bound key from the managed policy `apiKey`. }
+    adminToken: { type: http, scheme: bearer, description: Short-lived OIDC token from the org's IdP with role admin|analyst|viewer. }
+  schemas:
+    Count: { type: object, properties: { key: { type: string }, count: { type: integer } } }
+    Incident:
+      type: object
+      properties:
+        incidentId: { type: string }
+        openedAt: { type: string, format: date-time }
+        userEmail: { type: string }
+        flaggedUrl: { type: string }
+        flaggedHost: { type: string }
+        severity: { enum: [critical, high, medium] }
+        triggerReason: { type: array, items: { type: string } }
+        impersonatedBrand: { type: [string, 'null'] }
+        finalAction: { enum: [BLOCKED, BLOCKED_AND_EXITED, USER_BYPASSED, USER_CONTINUED, USER_REPORTED] }
+        status: { enum: [open, needs_review, closed] }
+        eventCount: { type: integer }
+    Policy:
+      description: Mirrors managed_schema.json in the extension.
+      type: object
+      properties:
+        orgId: { type: string }
+        orgName: { type: string }
+        apiEndpoint: { type: string, format: uri }
+        approvedDomains: { type: array, items: { type: string } }
+        protectedLoginDomains: { type: array, items: { type: string } }
+        allowUserBypass: { type: boolean }
+        slackWebhookUrl: { type: string, format: uri }
+        protectedBrandKeywords: { type: array, items: { type: string } }
+        safeRedirectUrl: { type: string, format: uri }
+        includeFullUrl: { type: boolean }
+        reportUserEmail: { type: boolean }

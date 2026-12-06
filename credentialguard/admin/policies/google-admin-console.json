@@ -1,0 +1,22 @@
+{
+  "orgId": { "Value": "org_12345" },
+  "orgName": { "Value": "Acme Corp" },
+  "apiEndpoint": { "Value": "https://ingest.credentialguard.example/v1/events" },
+  "apiKey": { "Value": "REPLACE_WITH_WRITE_ONLY_INGEST_KEY" },
+  "approvedDomains": {
+    "Value": [
+      "acme.okta.com",
+      "login.microsoftonline.com",
+      "accounts.google.com",
+      "acme.com",
+      "acme.sharepoint.com",
+      "acme.my.salesforce.com"
+    ]
+  },
+  "protectedLoginDomains": { "Value": ["acme.okta.com"] },
+  "allowUserBypass": { "Value": false },
+  "slackWebhookUrl": { "Value": "https://hooks.slack.com/services/T000/B000/REPLACE" },
+  "protectedBrandKeywords": { "Value": ["acme", "acmecorp"] },
+  "includeFullUrl": { "Value": false },
+  "reportUserEmail": { "Value": true }
+}

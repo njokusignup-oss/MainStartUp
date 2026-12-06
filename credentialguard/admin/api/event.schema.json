@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://credentialguard.example/schemas/telemetry-event.v1.json",
+  "title": "CredentialGuard telemetry event (v1)",
+  "description": "Sent by the extension in Business Mode only. additionalProperties=false guarantees no password, hash, fingerprint or salt can ever be accepted by the ingest API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "timestamp", "orgId", "userEmail", "flaggedUrl", "triggerReason", "userAction"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid", "description": "UUID v4, idempotency key." },
+    "timestamp": { "type": "string", "format": "date-time", "description": "ISO-8601 time the event occurred on the device." },
+    "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "userEmail": { "type": "string", "maxLength": 320, "description": "chrome.identity.getProfileUserInfo email; empty if the profile is not signed in or reportUserEmail=false." },
+    "flaggedUrl": { "type": "string", "maxLength": 2048, "description": "Origin + path. Query string and fragment are stripped unless includeFullUrl=true." },
+    "triggerReason": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "PASSWORD_REUSE", "CORPORATE_PASSWORD_REUSE", "BRAND_IMPERSONATION", "BRAND_CONTENT_MISMATCH",
+          "LOOKALIKE_DOMAIN", "PUNYCODE_HOMOGRAPH", "INTERNATIONALIZED_DOMAIN", "INSECURE_HTTP", "IP_ADDRESS_HOST",
+          "PRIVATE_IP_HOST", "SUSPICIOUS_KEYWORD", "SUSPICIOUS_TLD", "EXTERNAL_FORM_ACTION", "INSECURE_FORM_ACTION",
+          "EXFIL_FORM_ACTION", "EXFIL_SCRIPT_ENDPOINT", "NEW_DOMAIN", "LOCAL_FILE_PAGE", "BLOB_OR_DATA_URL", "USER_REPORTED"
+        ]
+      }
+    },
+    "userAction": {
+      "enum": ["BLOCKED", "BLOCKED_AND_EXITED", "USER_BYPASSED", "USER_CONTINUED", "USER_REPORTED"],
+      "description": "BLOCKED is sent when the warning appears; a follow-up event with the same incidentId records the user's decision."
+    },
+    "incidentId": { "type": ["string", "null"], "description": "Correlates the BLOCKED event with its resolution event." },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "impersonatedBrand": { "type": ["string", "null"], "maxLength": 64 },
+    "deviceId": { "type": ["string", "null"], "maxLength": 64, "description": "Random per-install UUID (not a hardware identifier)." },
+    "extensionVersion": { "type": ["string", "null"], "maxLength": 32 },
+    "schemaVersion": { "const": 1 }
+  }
+}

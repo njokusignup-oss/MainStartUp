@@ -1,0 +1,16 @@
+{
+  "name": "credentialguard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Manifest V3 Chrome extension that blocks password entry on phishing sites and password reuse, with Consumer and Enterprise modes.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:e2e": "node test/e2e/run.js",
+    "test:e2e:business": "node test/e2e/run.js --business",
+    "ingest": "node admin/server/ingest-server.js",
+    "icons": "python3 scripts/gen_icons.py",
+    "package": "mkdir -p dist && zip -r dist/credentialguard.zip manifest.json managed_schema.json background.js content.js overlay.js overlay.css popup.html popup.js popup.css safe.html safe.js safe.css lib icons"
+  },
+  "engines": { "node": ">=18" }
+}

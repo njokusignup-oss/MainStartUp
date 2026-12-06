@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  CredentialGuard managed policy for Chrome on macOS.
+  Jamf Pro: Configuration Profiles > Application & Custom Settings > Upload,
+  Preference Domain: com.google.Chrome.extensions.EXTENSIONIDREPLACEME
+  (For Edge: com.microsoft.Edge.extensions.EXTENSIONIDREPLACEME)
+  Force-install separately via the com.google.Chrome domain key ExtensionInstallForcelist.
+-->
+<plist version="1.0">
+<dict>
+  <key>orgId</key><string>org_12345</string>
+  <key>orgName</key><string>Acme Corp</string>
+  <key>apiEndpoint</key><string>https://ingest.credentialguard.example/v1/events</string>
+  <key>apiKey</key><string>REPLACE_WITH_WRITE_ONLY_INGEST_KEY</string>
+  <key>approvedDomains</key>
+  <array>
+    <string>acme.okta.com</string>
+    <string>login.microsoftonline.com</string>
+    <string>accounts.google.com</string>
+    <string>acme.com</string>
+    <string>acme.sharepoint.com</string>
+  </array>
+  <key>protectedLoginDomains</key>
+  <array><string>acme.okta.com</string></array>
+  <key>allowUserBypass</key><false/>
+  <key>slackWebhookUrl</key><string>https://hooks.slack.com/services/T000/B000/REPLACE</string>
+  <key>protectedBrandKeywords</key>
+  <array><string>acme</string><string>acmecorp</string></array>
+  <key>includeFullUrl</key><false/>
+  <key>reportUserEmail</key><true/>
+</dict>
+</plist>

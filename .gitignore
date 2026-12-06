@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 smoe/docker/.env
 smoe/docker/data/
+credentialguard/dist/
+credentialguard/events.jsonl
+credentialguard/node_modules/

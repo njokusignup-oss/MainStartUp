@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "properties": {
+    "orgId": {
+      "title": "Organization ID",
+      "description": "Tenant identifier. Business Mode is enabled only when both orgId and apiEndpoint are set.",
+      "type": "string"
+    },
+    "orgName": {
+      "title": "Organization display name",
+      "description": "Shown to users as 'Managed by <orgName>' in the popup and on warnings.",
+      "type": "string"
+    },
+    "apiEndpoint": {
+      "title": "Telemetry ingestion URL",
+      "description": "HTTPS endpoint that receives block events (JSON POST). Never receives passwords or hashes.",
+      "type": "string"
+    },
+    "apiKey": {
+      "title": "Ingestion API key",
+      "description": "Write-only ingestion token sent as 'Authorization: Bearer <apiKey>'. Must not grant read access.",
+      "type": "string"
+    },
+    "approvedDomains": {
+      "title": "Approved corporate domains",
+      "description": "Corporate SSO (Okta, Entra ID, Google Workspace) and approved SaaS/internal apps. Subdomains are included. Passwords typed here are treated as corporate passwords.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "protectedLoginDomains": {
+      "title": "Corporate password domains (optional)",
+      "description": "Subset of domains whose passwords are fingerprinted for reuse protection. Defaults to approvedDomains.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "allowUserBypass": {
+      "title": "Allow users to bypass blocks",
+      "description": "When false (default), the 'I Trust This Site' button is removed from high-risk and password-reuse blocks.",
+      "type": "boolean"
+    },
+    "slackWebhookUrl": {
+      "title": "Slack incoming webhook (optional)",
+      "description": "HTTPS Slack webhook for immediate incident alerts on high/critical blocks.",
+      "type": "string"
+    },
+    "protectedBrandKeywords": {
+      "title": "Organization brand keywords (optional)",
+      "description": "Words identifying your company (e.g. 'acme'). Login pages using them outside approvedDomains are flagged as impersonation.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "safeRedirectUrl": {
+      "title": "Safe redirect URL (optional)",
+      "description": "HTTPS page users are sent to after 'Leave This Site Safely'. Defaults to the built-in safe page.",
+      "type": "string"
+    },
+    "includeFullUrl": {
+      "title": "Include query string in telemetry",
+      "description": "Default false: query strings and fragments (which often contain user emails or tokens) are stripped from flaggedUrl.",
+      "type": "boolean"
+    },
+    "reportUserEmail": {
+      "title": "Include user email in telemetry",
+      "description": "Default true. Uses the Chrome profile's signed-in account (chrome.identity.getProfileUserInfo).",
+      "type": "boolean"
+    }
+  }
+}

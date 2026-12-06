@@ -1,0 +1,36 @@
+Windows Registry Editor Version 5.00
+
+; CredentialGuard managed policy for Google Chrome on Windows.
+; Deploy with Intune (Devices > Scripts / Remediations running the companion
+; intune-deploy.ps1, or import as a Win32 app), or Group Policy Preferences.
+; Replace EXTENSIONIDREPLACEME with the published extension ID.
+; For Microsoft Edge use: HKLM\SOFTWARE\Policies\Microsoft\Edge\3rdparty\extensions\<ID>\policy
+
+; Force-install the extension
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist]
+"1"="EXTENSIONIDREPLACEME;https://clients2.google.com/service/update2/crx"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\EXTENSIONIDREPLACEME\policy]
+"orgId"="org_12345"
+"orgName"="Acme Corp"
+"apiEndpoint"="https://ingest.credentialguard.example/v1/events"
+"apiKey"="REPLACE_WITH_WRITE_ONLY_INGEST_KEY"
+"allowUserBypass"=dword:00000000
+"slackWebhookUrl"="https://hooks.slack.com/services/T000/B000/REPLACE"
+"includeFullUrl"=dword:00000000
+"reportUserEmail"=dword:00000001
+
+; Lists are sub-keys with values named 1, 2, 3 …
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\EXTENSIONIDREPLACEME\policy\approvedDomains]
+"1"="acme.okta.com"
+"2"="login.microsoftonline.com"
+"3"="accounts.google.com"
+"4"="acme.com"
+"5"="acme.sharepoint.com"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\EXTENSIONIDREPLACEME\policy\protectedLoginDomains]
+"1"="acme.okta.com"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\EXTENSIONIDREPLACEME\policy\protectedBrandKeywords]
+"1"="acme"
+"2"="acmecorp"

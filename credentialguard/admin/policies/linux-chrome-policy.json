@@ -1,0 +1,17 @@
+{
+  "ExtensionInstallForcelist": ["EXTENSIONIDREPLACEME;https://clients2.google.com/service/update2/crx"],
+  "3rdparty": {
+    "extensions": {
+      "EXTENSIONIDREPLACEME": {
+        "orgId": "org_12345",
+        "orgName": "Acme Corp",
+        "apiEndpoint": "https://ingest.credentialguard.example/v1/events",
+        "apiKey": "REPLACE_WITH_WRITE_ONLY_INGEST_KEY",
+        "approvedDomains": ["acme.okta.com", "login.microsoftonline.com", "accounts.google.com", "acme.com"],
+        "protectedLoginDomains": ["acme.okta.com"],
+        "allowUserBypass": false,
+        "protectedBrandKeywords": ["acme"]
+      }
+    }
+  }
+}

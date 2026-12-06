@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>You're safe — CredentialGuard</title>
+  <link rel="stylesheet" href="safe.css">
+</head>
+<body>
+  <main class="card">
+    <img src="icons/icon128.png" alt="" width="72" height="72">
+    <h1>You left the site safely</h1>
+    <p class="lead">CredentialGuard stopped a password from being entered on
+      <strong id="domain">a suspicious site</strong>. Nothing you typed there was submitted.</p>
+    <ul class="tips">
+      <li>If you clicked a link in an email or message, it may have been a phishing attempt.</li>
+      <li>To sign in, type the real address yourself or use a bookmark.</li>
+      <li>If you already entered a password on that site, change it now and turn on two-step verification.</li>
+    </ul>
+    <p id="reasons" class="reasons"></p>
+    <div class="actions">
+      <button id="close" class="primary">Close this tab</button>
+      <a href="chrome://newtab" id="newtab" class="secondary">Open a new tab</a>
+    </div>
+  </main>
+  <script src="safe.js"></script>
+</body>
+</html>

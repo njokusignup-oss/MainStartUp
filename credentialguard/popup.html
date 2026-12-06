@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CredentialGuard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <img src="icons/icon48.png" alt="" class="logo">
+    <div class="head-text">
+      <h1>CredentialGuard</h1>
+      <p id="status-line" class="status-line">Loading…</p>
+    </div>
+    <span id="managed-badge" class="managed-badge" hidden></span>
+  </header>
+
+  <div id="welcome" class="welcome" hidden>
+    <strong>Welcome!</strong> Add the sites whose passwords matter most (email, bank, work sign-in) under
+    <em>Home Domains</em>, then sign in there once. CredentialGuard will block that password anywhere else.
+  </div>
+
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <!-- ======================= Consumer view ======================= -->
+  <main id="consumer-view" hidden>
+    <section class="card row">
+      <div>
+        <h2>Protection</h2>
+        <p class="muted" id="protection-desc">Real-time phishing &amp; password-reuse blocking</p>
+      </div>
+      <label class="switch" title="Toggle protection">
+        <input type="checkbox" id="protection-toggle">
+        <span class="slider"></span>
+      </label>
+    </section>
+
+    <section class="card stats">
+      <div class="stat"><span class="num" id="blocked-count">0</span><span class="label">blocked attempts</span></div>
+      <div class="stat"><span class="num" id="fp-count">0</span><span class="label">protected passwords</span></div>
+      <div class="stat"><span class="num" id="trusted-count">0</span><span class="label">trusted sites</span></div>
+    </section>
+
+    <section class="card" id="current-site">
+      <h2>This site</h2>
+      <p class="site-host" id="site-host">—</p>
+      <p class="muted" id="site-status"></p>
+      <div class="btn-row">
+        <button class="btn" id="add-home-current">Protect my password here</button>
+        <button class="btn subtle" id="trust-current">Trust this site</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Protected Passwords</h2>
+        <button class="link danger" id="clear-fps">Clear all</button>
+      </div>
+      <p class="muted small">Stored only as a salted 16-bit hash fragment on this device. Your passwords are never saved or sent anywhere.</p>
+      <ul class="list" id="fp-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Home Domains</h2>
+      <p class="muted small">Passwords you use on these sites are learned (as fingerprints) and blocked everywhere else.</p>
+      <ul class="list" id="home-list"></ul>
+      <form class="add-form" id="home-form">
+        <input type="text" id="home-input" placeholder="e.g. mail.google.com" autocomplete="off" spellcheck="false">
+        <button class="btn" type="submit">Add</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Trusted Domains</h2>
+      <p class="muted small">Sites you've told CredentialGuard not to warn about.</p>
+      <ul class="list" id="trusted-list"></ul>
+      <form class="add-form" id="trusted-form">
+        <input type="text" id="trusted-input" placeholder="e.g. example.com" autocomplete="off" spellcheck="false">
+        <button class="btn" type="submit">Add</button>
+      </form>
+    </section>
+
+    <footer class="foot">Consumer Mode · 100% local · no telemetry</footer>
+  </main>
+
+  <!-- ======================= Business view ======================= -->
+  <main id="business-view" hidden>
+    <section class="card row">
+      <div>
+        <h2>Protection</h2>
+        <p class="muted">Always on — enforced by your organization</p>
+      </div>
+      <span class="lock" aria-label="Locked">🔒</span>
+    </section>
+
+    <section class="card stats">
+      <div class="stat"><span class="num" id="b-blocked-count">0</span><span class="label">blocked attempts</span></div>
+      <div class="stat"><span class="num" id="b-fp-count">0</span><span class="label">corporate passwords protected</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Something look off?</h2>
+      <p class="muted small" id="report-target">Report the current page to your IT security team.</p>
+      <button class="btn danger-solid wide" id="report-btn">Report Suspicious Page to IT</button>
+      <p class="small" id="report-result" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Approved Company Domains</h2>
+      <p class="muted small">Managed by your IT administrator (read-only).</p>
+      <ul class="list readonly" id="approved-list"></ul>
+    </section>
+
+    <section class="card" id="exceptions-card" hidden>
+      <h2>Your Exceptions</h2>
+      <p class="muted small">Sites you chose to trust. Your organization allows this; removing one re-enables warnings.</p>
+      <ul class="list" id="exceptions-list"></ul>
+    </section>
+
+    <section class="card warn" id="policy-errors" hidden></section>
+
+    <footer class="foot" id="b-foot">Managed Mode</footer>
+  </main>
+
+  <script src="lib/domain.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
